@@ -15,10 +15,12 @@ import { WeeklyGoalStore } from 'src/app/core/store/weekly-goal/weekly-goal.stor
 import { QuarterlyGoalStore, LoadQuarterlyGoal } from 'src/app/core/store/quarterly-goal/quarterly-goal.store';
 import { HashtagStore, LoadHashtag } from 'src/app/core/store/hashtag/hashtag.store';
 import { FormArray } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 
 @Component({
   selector: 'app-weekly-goals',
   templateUrl: './weekly-goals.component.html',
+  styleUrls: ['./weekly-goals.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   animations: WeeklyGoalsAnimations,
   standalone: true,
@@ -29,9 +31,10 @@ import { FormArray } from '@angular/forms';
     WeeklyGoalsItemComponent,
     CdkDropList,
     CdkDrag,
-    CdkDragHandle
+    CdkDragHandle,
+    MatButton
   ]
-  
+
 })
 export class WeeklyGoalsComponent implements OnInit {
   private readonly authStore = inject(AuthStore);
@@ -99,19 +102,19 @@ export class WeeklyGoalsComponent implements OnInit {
   dialogRef: MatDialogRef<any>;
 
   // --------------- COMPUTED DATA -----------------------
-  
+
   // --------------- EVENT HANDLING ----------------------
   async saveWeeklyGoals(allGoals: FormArray): Promise<void> {
     const userId = this.authStore.user()?.__id;
     if (!userId) return;
-  
+
     await this.batchWriteService.batchWrite(
       async (batchConfig) => {
         const ops: Promise<void>[] = [];
-  
+
         allGoals.controls.forEach((ctrl, index) => {
           const v = ctrl.value;
-  
+
           // 1. brand-new goal the user added
           if (v._new && !v._deleted) {
             ops.push(this.weeklyGoalStore.add(
@@ -124,12 +127,12 @@ export class WeeklyGoalsComponent implements OnInit {
               },
               { batchConfig },
             ));
-  
-          // 2. existing goal the user deleted
+
+            // 2. existing goal the user deleted
           } else if (v._deleted && !v._new) {
             ops.push(this.weeklyGoalStore.remove(v.__weeklyGoalId, { batchConfig }));
-  
-          // 3. existing goal that changed (text edited, or reordered via drag)
+
+            // 3. existing goal that changed (text edited, or reordered via drag)
           } else if (ctrl.dirty && !v._new && !v._deleted) {
             ops.push(this.weeklyGoalStore.update(
               v.__weeklyGoalId,
@@ -138,7 +141,7 @@ export class WeeklyGoalsComponent implements OnInit {
             ));
           }
         });
-  
+
         await Promise.all(ops);
       },
       {
@@ -154,10 +157,12 @@ export class WeeklyGoalsComponent implements OnInit {
     await this.weeklyGoalStore.update(
       goal.__id,
       { completed: !goal.completed },
-      { snackBarConfig: {
+      {
+        snackBarConfig: {
           successMessage: goal.completed ? 'Marked goal as incomplete' : 'Marked goal as complete',
           failureMessage: 'Could not update goal',
-      }},
+        }
+      },
     );
   }
   // --------------- OTHER -------------------------------
@@ -187,7 +192,7 @@ export class WeeklyGoalsComponent implements OnInit {
   constructor(
     private snackBar: MatSnackBar,
     private dialog: MatDialog,
-  ) {}
+  ) { }
   // --------------- LOAD AND CLEANUP --------------------
 
   private startOfWeek(): Timestamp {
