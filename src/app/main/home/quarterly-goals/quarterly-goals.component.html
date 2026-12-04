@@ -1,10 +1,12 @@
 <div class="quarterly-goals-container">
   <app-quarterly-goals-header></app-quarterly-goals-header>
-  @for (goal of quarterlyGoals; track goal.__id) {
-  <app-quarterly-goals-item [goal]="goal" (checked)="checkGoal($event)">
-  </app-quarterly-goals-item>
-  }
-  <button class="add-goal-button">
+  <div class="quarterly-goals-items">
+    @for (goal of quarterlyGoals; track goal.__id) {
+    <app-quarterly-goals-item [goal]="goal" (checked)="checkGoal($event)">
+    </app-quarterly-goals-item>
+    }
+  </div>
+  <button class="add-goal-button" (click)="openModal()">
     + Add a quarter goal
   </button>
 </div>

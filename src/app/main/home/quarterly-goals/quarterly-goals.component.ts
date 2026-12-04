@@ -7,6 +7,9 @@ import { QuarterlyGoalsItemComponent } from './quarterly-goals-item/quarterly-go
 import { QuarterlyGoalData, WeeklyGoalData } from '../home.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { QuarterlyGoalsHeaderComponent } from './quarterly-goals-header/quarterly-goals-header.component';
+import { MatDialog } from '@angular/material/dialog';
+import { QuarterlyGoalsModalComponent } from './quarterly-goals-modal/quarterly-goals-modal.component';
+
 
 @Component({
   selector: 'app-quarterly-goals',
@@ -15,8 +18,7 @@ import { QuarterlyGoalsHeaderComponent } from './quarterly-goals-header/quarterl
   changeDetection: ChangeDetectionStrategy.OnPush,
   animations: QuarterlyGoalsAnimations,
   standalone: true,
-  imports: [QuarterlyGoalsItemComponent, QuarterlyGoalsHeaderComponent
-  ],
+  imports: [QuarterlyGoalsItemComponent, QuarterlyGoalsHeaderComponent, QuarterlyGoalsModalComponent,]
 })
 export class QuarterlyGoalsComponent implements OnInit {
   readonly authStore = inject(AuthStore);
@@ -75,7 +77,6 @@ export class QuarterlyGoalsComponent implements OnInit {
     },
   ];
 
-  // TODO (1/1): add mock items to quarterlyGoals matching QuarterlyGoalData structure
   quarterlyGoals: QuarterlyGoalData[] = [
     {
       __id: 'qg1',
@@ -89,8 +90,8 @@ export class QuarterlyGoalsComponent implements OnInit {
         name: 'class-algorithms',
         color: '#FFB987',
       },
-      weeklyGoalsTotal: 1,
-      weeklyGoalsComplete: 0,
+      weeklyGoalsTotal: 5,
+      weeklyGoalsComplete: 4,
     },
 
     {
@@ -105,8 +106,8 @@ export class QuarterlyGoalsComponent implements OnInit {
         name: 'apply-internships',
         color: '#2DBDB1',
       },
-      weeklyGoalsTotal: 2,
-      weeklyGoalsComplete: 0,
+      weeklyGoalsTotal: 3,
+      weeklyGoalsComplete: 2,
     },
 
     {
@@ -121,19 +122,21 @@ export class QuarterlyGoalsComponent implements OnInit {
         name: 'interview-technical',
         color: '#EE8B72',
       },
-      weeklyGoalsTotal: 3,
-      weeklyGoalsComplete: 0,
+      weeklyGoalsTotal: 2,
+      weeklyGoalsComplete: 1,
     },
   ];
   /** Loading icon. */
   loading: WritableSignal<boolean> = signal(false);
 
   // --------------- COMPUTED DATA -----------------------
+  // TODO (1/2): sort quarterlyGoals from uncompleted to completed and by order in quarterly-goals.component.ts
 
   // --------------- EVENT HANDLING ----------------------
   checkGoal(goal: QuarterlyGoalData) {
+    goal.completed = !goal.completed; //changes goal.completed to opposite val before snackbar shows
     this.snackBar.open(
-      goal.completed ? 'Marked goal as incomplete' : 'Marked goal as complete',
+      goal.completed ? 'Marked goal as complete' : 'Marked goal as incomplete',
       '',
       {
         duration: 3000,
@@ -142,11 +145,20 @@ export class QuarterlyGoalsComponent implements OnInit {
       },
     );
   }
+
+  // TODO (2/2): pass add-mode data through openModal to the dialog in quarterly-goals.component.ts
+  openModal() {
+    this.dialog.open(QuarterlyGoalsModalComponent, {
+      width: '800px',
+      panelClass: 'goal-modal-panel',
+    });
+  }
   // --------------- OTHER -------------------------------
 
   constructor(
     private snackBar: MatSnackBar,
     private injector: Injector,
+    private dialog: MatDialog,
     @Inject(BATCH_WRITE_SERVICE) private batch: BatchWriteService,
   ) { }
 
